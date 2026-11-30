@@ -1,0 +1,70 @@
+import sys
+
+
+def min_removals_to_bsp(s: str) -> int:
+    """Задача 1. Минимальное число удалений, чтобы строка стала ПСП.
+
+    Идея: проход слева направо, счётчик баланса.
+    '(' -> +1, ')' при балансе 0 — удалить (нет пары), иначе -1.
+    В конце удаляем оставшиеся незакрытые '(' = текущий баланс.
+    """
+    balance = 0
+    removals = 0
+    for ch in s:
+        if ch == '(':
+            balance += 1
+        else:  # ')'
+            if balance > 0:
+                balance -= 1
+            else:
+                removals += 1  # лишняя закрывающая — удалить
+    removals += balance  # незакрытые открывающие в конце
+    return removals
+
+
+def next_smaller_right(arr: list[int]) -> list[int]:
+    """Задача 2. Для каждого элемента — ближайшее справа строго меньшее.
+
+    Монотонный стек по значениям, идём справа налево:
+    пока верх стека >= текущего — выкидываем (он не «ближайшее меньшее»
+    ни для кого левее текущего). Ответ: верх стека или -1.
+    O(n): каждый элемент входит и выходит из стека один раз.
+    """
+    result = [-1] * len(arr)
+    stack: list[int] = []
+    for i in range(len(arr) - 1, -1, -1):
+        while stack and stack[-1] >= arr[i]:
+            stack.pop()
+        result[i] = stack[-1] if stack else -1
+        stack.append(arr[i])
+    return result
+
+
+def main():
+    data = sys.stdin.read().splitlines()
+    out = []
+
+    # --- Задача 1: одна строка скобок ---
+    if data:
+        out.append(str(min_removals_to_bsp(data[0].strip())))
+
+    # --- Задача 2: строка с N, затем строка с N числами ---
+    if len(data) >= 3:
+        n_line, nums_line = data[1].strip(), data[2].strip()
+    elif len(data) == 2:
+        n_line, nums_line = data[0].strip(), data[1].strip()
+    else:
+        n_line, nums_line = "", ""
+
+    if n_line and nums_line:
+        n = int(n_line)
+        nums = list(map(int, nums_line.split()))
+        if len(nums) != n:
+            nums = nums[:n]
+        out.append(" ".join(map(str, next_smaller_right(nums))))
+
+    print("\n".join(out))
+
+
+if __name__ == "__main__":
+    main()
